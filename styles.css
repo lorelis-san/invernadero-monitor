@@ -1,0 +1,429 @@
+/* ── Variables de color (tema verde oscuro) ── */
+:root {
+  --green-50:  #1a3a1a;
+  --green-200: #2d6e2d;
+  --green-600: #4caf50;
+  --green-800: #a5d6a7;
+
+  --teal-50:   #0d2e26;
+  --teal-200:  #1b5e45;
+  --teal-600:  #26a69a;
+
+  --amber-50:  #2e1f05;
+  --amber-200: #7a4f0d;
+  --amber-600: #ffb300;
+
+  --blue-50:   #0a1f33;
+  --blue-200:  #1565c0;
+  --blue-600:  #64b5f6;
+
+  --gray-50:   #1e2e1e;
+  --gray-100:  #2a3d2a;
+  --gray-400:  #6a9b6a;
+  --gray-800:  #b2d8b2;
+
+  --bg:        #0d1f0d;
+  --bg2:       #132213;
+  --text:      #d4edda;
+  --text2:     #7aab7a;
+  --border:    rgba(100, 200, 100, 0.15);
+  --radius:    14px;
+}
+
+/* ── Reset básico ── */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+/* ── Base ── */
+body {
+  font-family: system-ui, -apple-system, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  color-scheme: dark;
+}
+
+/* ── Header: Conservación Floral Automatizada ── */
+header {
+  padding: 1.5rem 2rem;
+  border-bottom: 0.5px solid var(--border);
+  /* Degradado sutil de verde botánico oscuro a negro profundo */
+  background: linear-gradient(135deg, #092419 0%, #040a07 100%);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.logo-icon {
+  width: 48px;
+  height: 48px;
+  background: #10b981; /* Verde esmeralda que representa frescura y preservación */
+  border-radius: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  box-shadow: 0 0 15px rgba(16, 185, 129, 0.2); /* Brillo sutil de sistema activo */
+}
+
+.logo-icon svg {
+  width: 26px;
+  height: 26px;
+  stroke: #040a07; /* Contraste oscuro para el icono interior */
+}
+
+.logo-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.logo-text h1 {
+  font-size: 28px;
+  font-weight: 600;
+  color: #10b981;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+
+/* El sufijo "Guard" o "Control" resalta en blanco para denotar seguridad/automatización */
+.logo-text h1 .highlight {
+  color: #f8f9fa;
+  font-weight: 400;
+  margin-left: 2px;
+}
+
+/* Subtítulo técnico extendido basado en tu objetivo de control ambiental */
+.logo-text .subtitle {
+  font-size: 13px;
+  font-weight: 400;
+  color: #94a3b8; 
+  letter-spacing: 0.01em;
+}
+
+h1 {
+  font-size: 17px;
+  font-weight: 500;
+  color: var(--text);
+}
+
+h1 span {
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--text2);
+  display: block;
+  margin-top: 1px;
+}
+
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+/* ── Status bar ── */
+#status-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--text2);
+}
+
+.dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--gray-100);
+  flex-shrink: 0;
+  transition: background 0.4s;
+}
+
+.dot.connected { background: var(--green-600); }
+.dot.error     { background: #ef5350; }
+
+/* ── Botón config ── */
+.config-btn {
+  font-size: 13px;
+  color: var(--text2);
+  background: none;
+  border: 0.5px solid var(--border);
+  border-radius: 8px;
+  padding: 6px 12px;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.config-btn:hover { background: var(--gray-50); }
+
+/* ── Main layout ── */
+main {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 2rem 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+}
+
+/* ── Panel de configuración MQTT ── */
+#config-panel {
+  background: var(--bg2);
+  border: 0.5px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.5rem;
+  display: none;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+#config-panel.open { display: flex; }
+
+#config-panel h2 {
+  font-size: 15px;
+  font-weight: 500;
+  margin-bottom: 0.25rem;
+}
+
+.cfg-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 0.75rem;
+}
+
+.cfg-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.cfg-field label {
+  font-size: 12px;
+  color: var(--text2);
+}
+
+.cfg-field input {
+  font-size: 13px;
+  padding: 8px 10px;
+  border: 0.5px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--text);
+  outline: none;
+}
+
+.cfg-field input:focus { border-color: var(--green-600); }
+
+.cfg-actions {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.connect-btn {
+  font-size: 13px;
+  padding: 8px 20px;
+  background: var(--green-600);
+  color: white;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: opacity 0.15s;
+}
+
+.connect-btn:hover { opacity: 0.85; }
+
+#cfg-status {
+  font-size: 12px;
+  color: var(--text2);
+}
+
+/* ── Gauges ── */
+.gauges-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 1rem;
+}
+
+.gauge-card {
+  background: var(--bg2);
+  border: 0.5px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.25rem 1rem 1rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.gauge-label {
+  font-size: 12px;
+  color: var(--text2);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  align-self: flex-start;
+}
+
+.gauge-svg {
+  width: 130px;
+  height: 80px;
+}
+
+.gauge-reading {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+}
+
+.gauge-val {
+  font-size: 22px;
+  font-weight: 500;
+  color: var(--text);
+  line-height: 1;
+}
+
+.gauge-unit {
+  font-size: 12px;
+  color: var(--text2);
+}
+
+/* ── Secciones ── */
+.section-title {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text2);
+  margin-bottom: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+/* ── Actuadores ── */
+.actuadores-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 0.75rem;
+}
+
+.act-card {
+  background: var(--bg2);
+  border: 0.5px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.1rem 1.25rem;
+}
+
+.act-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.85rem;
+}
+
+.act-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.act-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.act-icon svg {
+  width: 16px;
+  height: 16px;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.icon-blue  { background: var(--blue-50);  color: var(--blue-600); }
+.icon-amber { background: var(--amber-50); color: var(--amber-600); }
+.icon-teal  { background: var(--teal-50);  color: var(--teal-600); }
+
+.act-name {
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.act-state {
+  font-size: 11px;
+  padding: 3px 8px;
+  border-radius: 20px;
+  font-weight: 500;
+}
+
+.state-on   { background: var(--green-50); color: var(--green-600); }
+.state-off  { background: var(--gray-50);  color: var(--gray-400); }
+.state-auto { background: var(--blue-50);  color: var(--blue-600); }
+
+.act-btns { display: flex; gap: 6px; }
+
+.act-btn {
+  flex: 1;
+  font-size: 12px;
+  padding: 7px 6px;
+  border-radius: 8px;
+  border: 0.5px solid var(--border);
+  background: var(--bg);
+  color: var(--text2);
+  cursor: pointer;
+  transition: all 0.15s;
+  text-align: center;
+}
+
+.act-btn:hover { background: var(--gray-50); color: var(--text); }
+
+.act-btn.active-on   { background: var(--green-50); color: var(--green-600); border-color: var(--green-200); }
+.act-btn.active-off  { background: var(--gray-50);  color: var(--gray-800);  border-color: var(--gray-100); }
+.act-btn.active-auto { background: var(--blue-50);  color: var(--blue-600);  border-color: var(--blue-200); }
+
+/* ── Log ── */
+#log-box {
+  background: var(--bg2);
+  border: 0.5px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1rem;
+  font-size: 12px;
+  font-family: 'SF Mono', 'Fira Mono', monospace;
+  color: var(--text2);
+  max-height: 160px;
+  overflow-y: auto;
+  line-height: 1.8;
+}
+
+.log-placeholder { color: var(--text2); }
+.log-ts   { color: var(--gray-400); }
+.log-data { color: var(--text); }
+
+.timestamp {
+  font-size: 12px;
+  color: var(--text2);
+  margin-top: 0.4rem;
+}
+
+/* ── Footer ── */
+footer {
+  text-align: center;
+  padding: 1.5rem;
+  font-size: 12px;
+  color: var(--text2);
+  border-top: 0.5px solid var(--border);
+}

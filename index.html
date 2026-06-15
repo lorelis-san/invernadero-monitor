@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Invernadero — Monitor</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <div class="logo-icon">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 22c4.142 0 7.5-3.358 7.5-7.5C19 10 12 3 12 3S5 10 5 14.5c0 4.142 3.358 7.5 7.5 7.5z"></path>
+        <path d="M12 9a2.5 2.5 0 1 0 0 5 2.5 2.5 0 1 0 0-5z"></path>
+      </svg>
+    </div>
+    <div class="logo-text">
+      <h1>Monitoreo Floral</h1>
+      <p class="subtitle">Sistema automatizado de control ambiental y preservación de inventario</p>
+    </div>
+  </div>
+  <div class="header-right">
+    <div id="status-bar">
+      <div class="dot" id="dot"></div>
+      <span id="status-txt">Conectando…</span>
+    </div>
+  </div>
+</header>
+
+<!-- inputs ocultos para que el JS no rompa -->
+<input id="cfg-host"  type="hidden" value="28ef9c774c814b828e56b1b83454a304.s1.eu.hivemq.cloud">
+<input id="cfg-port"  type="hidden" value="8884">
+<input id="cfg-user"  type="hidden" value="lorelis">
+<input id="cfg-pass"  type="hidden" value="Skyper26">
+<input id="cfg-topic" type="hidden" value="invernadero/sensores">
+<input id="cfg-cmd"   type="hidden" value="invernadero/comandos">
+
+<main>
+
+  <!-- Gauges de sensores -->
+  <div class="gauges-grid">
+    <div class="gauge-card">
+      <span class="gauge-label">Humedad suelo</span>
+      <svg class="gauge-svg" viewBox="0 0 130 80" id="g-hsuelo"></svg>
+      <div class="gauge-reading">
+        <span class="gauge-val" id="v-hsuelo">—</span>
+        <span class="gauge-unit">/ 1023</span>
+      </div>
+    </div>
+    <div class="gauge-card">
+      <span class="gauge-label">Luz ambiental</span>
+      <svg class="gauge-svg" viewBox="0 0 130 80" id="g-luz"></svg>
+      <div class="gauge-reading">
+        <span class="gauge-val" id="v-luz">—</span>
+        <span class="gauge-unit">/ 1023</span>
+      </div>
+    </div>
+    <div class="gauge-card">
+      <span class="gauge-label">Temperatura</span>
+      <svg class="gauge-svg" viewBox="0 0 130 80" id="g-temp"></svg>
+      <div class="gauge-reading">
+        <span class="gauge-val" id="v-temp">—</span>
+        <span class="gauge-unit">°C</span>
+      </div>
+    </div>
+    <div class="gauge-card">
+      <span class="gauge-label">Humedad aire</span>
+      <svg class="gauge-svg" viewBox="0 0 130 80" id="g-haire"></svg>
+      <div class="gauge-reading">
+        <span class="gauge-val" id="v-haire">—</span>
+        <span class="gauge-unit">%</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Actuadores -->
+  <div class="actuadores-section">
+    <h2 class="section-title">Actuadores</h2>
+    <div class="actuadores-grid">
+
+      <!-- Riego -->
+      <div class="act-card">
+        <div class="act-header">
+          <div class="act-title">
+            <div class="act-icon icon-blue">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                <path d="M12 2a10 10 0 0 0-9.95 9H2a10 10 0 0 0 20 0h-.05A10 10 0 0 0 12 2z"/>
+                <path d="M12 12v4M8 16h8"/>
+              </svg>
+            </div>
+            <span class="act-name">Riego</span>
+          </div>
+          <span class="act-state state-auto" id="s-riego">AUTO</span>
+        </div>
+        <div class="act-btns">
+          <div class="act-btn" id="rb-on"   onclick="sendCmd('R1','riego')">Encender</div>
+          <div class="act-btn" id="rb-off"  onclick="sendCmd('R0','riego')">Apagar</div>
+          <div class="act-btn active-auto" id="rb-auto" onclick="sendCmd('RA','riego')">Auto</div>
+        </div>
+      </div>
+
+      <!-- Iluminación -->
+      <div class="act-card">
+        <div class="act-header">
+          <div class="act-title">
+            <div class="act-icon icon-amber">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                <circle cx="12" cy="12" r="4"/>
+                <path d="M12 2v2M12 20v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M2 12h2M20 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/>
+              </svg>
+            </div>
+            <span class="act-name">Iluminación</span>
+          </div>
+          <span class="act-state state-auto" id="s-luz">AUTO</span>
+        </div>
+        <div class="act-btns">
+          <div class="act-btn" id="lb-on"   onclick="sendCmd('L1','luz')">Encender</div>
+          <div class="act-btn" id="lb-off"  onclick="sendCmd('L0','luz')">Apagar</div>
+          <div class="act-btn active-auto" id="lb-auto" onclick="sendCmd('LA','luz')">Auto</div>
+        </div>
+      </div>
+
+      <!-- Ventilación -->
+      <div class="act-card">
+        <div class="act-header">
+          <div class="act-title">
+            <div class="act-icon icon-teal">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                <path d="M12 2a10 10 0 1 0 10 10H12V2z"/>
+                <path d="M12 12 2.1 9.1"/>
+              </svg>
+            </div>
+            <span class="act-name">Ventilación</span>
+          </div>
+          <span class="act-state state-auto" id="s-vent">AUTO</span>
+        </div>
+        <div class="act-btns">
+          <div class="act-btn" id="vb-on"   onclick="sendCmd('V1','vent')">Encender</div>
+          <div class="act-btn" id="vb-off"  onclick="sendCmd('V0','vent')">Apagar</div>
+          <div class="act-btn active-auto" id="vb-auto" onclick="sendCmd('VA','vent')">Auto</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Log de lecturas -->
+  <div class="log-section">
+    <h2 class="section-title">Historial de lecturas</h2>
+    <div id="log-box"><span class="log-placeholder">Esperando datos del Arduino...</span></div>
+    <p class="timestamp">Última actualización: <span id="last-update">—</span></p>
+  </div>
+
+</main>
+
+<footer>
+  © 2026 Pinocho. Todos los derechos reservados.
+</footer>
+
+<script src="script.js"></script>
+</body>
+</html>
